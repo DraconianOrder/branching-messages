@@ -65,6 +65,13 @@ Claude Desktop (with separate skills) does all language work: splitting drafts, 
 ## Schema changes owed
 
 <!-- Anything the app now does that the conversation schema, Project instructions or skills should be told about. One line each, with the date. -->
-- 2026-12-12: `inbox/<me>/YYYY-MM-DD HHMM <short title>.md`, frontmatter `author`, `created: YYYY-MM-DD HH:MM`, `status: pending`, then the draft verbatim. Ignored by git via `.git/info/exclude`.
-- 2026-12-12: The app appends `park`, `unpark`, `resolve PROPOSED/AGREED/DECLINED`, `catchup` and `manual` lines to log.md, and edits `state/<me>.md` (all three keys).
-- 2026-12-12: Digests have no date field in the schema; the app parses **Last activity**. A `last_activity:` frontmatter field would be more robust.
+- 2026-12-12: **inbox/** `inbox/<me>/YYYY-MM-DD HHMM <short title>.md`; frontmatter `author`, `created: YYYY-MM-DD HH:MM`, `status: pending`; then a blank line and the draft verbatim, which may open with `Replying to: [[id|title]]` lines. Local only (`/inbox/` in `.git/info/exclude`). tree-reply should read it, save the draft to `raw/<me>/`, and remove the inbox file (the app lists every .md there as pending).
+- 2026-12-12: **index.md** isn't read or written by the app; everything is computed live. Keep it only if skills (qmd-less search) or Obsidian need it.
+- 2026-12-12: **state/<me>.md** written by "Mark all as seen": `person`, `last_caught_up` (today) and `last_round_seen` (latest round by them, compared by date then suffix); created if missing.
+- 2026-12-12: **log.md** lines the app appends: `park`, `unpark`, `resolve PROPOSED` (hand-written conclusion), `resolve AGREED` (one per root), `resolve DECLINED` (hand-written reply to a waiting conclusion), `catchup` (`rounds seen:` comma-separated or `none`, `fixed: 0`), `manual` (one per hand-written node, after any resolve line). Never `reply`/`tend`. Titles have whitespace collapsed and ` | ` replaced with ` / `.
+- 2026-12-12: The frontier trend only has points for `reply COMPLETED` lines; manual rounds don't log a frontier size.
+- 2026-12-12: **Hand-written nodes** are written in schema key order: `id, title, aliases, author, kind, parent, status (new roots: open), awaiting (questions: them), created, round, summary:` (blank), non-empty typed links as block lists of quoted `"[[id|title]]"`, `agreed_by: [me]` (conclusions), `tags`. No `raw`, no `summary_by`.
+- 2026-12-12: **Decline**: the app treats a non-aside reply to a conclusion waiting on the replier as declining it (root back to open). tree-reply should do the same.
+- 2026-12-12: **Commit messages** for commits with no new round: `catchup <me>`, or `<me>: park X, agree Y…` built from the new log lines (or both, `catchup aa; aa: …`).
+- 2026-12-12: **Digests**: a `last_activity: YYYY-MM-DD` (and `last_round:`) frontmatter field would make staleness exact; the app reads it if present, else the **Last activity** line.
+- 2026-12-12: The Schema decisions above (two parents, open leaf, awaiting, dormant, malformed nodes, unpark, rounds) are new rules the schema text should state.
