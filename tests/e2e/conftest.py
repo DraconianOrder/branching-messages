@@ -76,3 +76,24 @@ def shots():
 @pytest.fixture(scope="session")
 def browser_context_args(browser_context_args):
     return {**browser_context_args, "viewport": {"width": 1280, "height": 900}, "device_scale_factor": 1}
+
+
+def _chromium_installed() -> bool:
+    try:
+        from playwright.sync_api import sync_playwright
+
+        with sync_playwright() as p:
+            return Path(p.chromium.executable_path).exists()
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def pytest_collection_modifyitems(config, items):
+    if not any("e2e" in str(i.fspath) for i in items):
+        return
+    if _chromium_installed():
+        return
+    skip = pytest.mark.skip(reason="Playwright's Chromium isn't installed: uv run playwright install chromium")
+    for item in items:
+        if "e2e" in str(item.fspath):
+            item.add_marker(skip)

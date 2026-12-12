@@ -4,3 +4,6 @@
 tests/fixtures/** text eol=lf
 # Built frontend assets are generated; don't diff them.
 src/convotree/static/** -diff linguist-generated
+# Launchers: the shell script must keep LF, the Windows one CRLF.
+*.command text eol=lf
+*.cmd text eol=crlf

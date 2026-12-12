@@ -13,6 +13,7 @@ Claude Desktop (with separate skills) does all language work: splitting drafts, 
 
 ## Commands
 
+- Start the app (the one command users run): `uv run convotree` (first run asks for repo path and initials, writing `config.toml`); `Start conversation app.cmd` / `start.command` wrap it
 - Install / update Python deps: `uv sync`
 - Run against the fixture (copy it first; never a real repo): `uv run convotree --config <tmp>/config.toml --today 2026-12-12`
 - Unit + API tests: `uv run pytest --ignore=tests/e2e`

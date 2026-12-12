@@ -29,7 +29,9 @@ class Config:
 def find_config(explicit: str | None = None) -> Path:
     candidates = []
     if explicit:
-        candidates.append(Path(explicit))
+        if not Path(explicit).is_file():
+            raise ConfigError(f"No config file at {Path(explicit).resolve()}.")
+        return Path(explicit)
     if os.environ.get("CONVOTREE_CONFIG"):
         candidates.append(Path(os.environ["CONVOTREE_CONFIG"]))
     candidates += [Path.cwd() / "config.toml", APP_ROOT / "config.toml"]

@@ -175,7 +175,7 @@ def node_payload(conv: Conversation, nid: str) -> dict:
     actions: dict[str, Any] = {}
     if n.status == "parked":
         actions["unpark"] = True
-    elif n.status not in ("resolving", "resolved"):
+    elif n.status not in ("resolving", "resolved") and n.kind != "conclusion":
         actions["park"] = True
     if n.kind == "conclusion" and me not in n.agreed_by and conv.conclusion_roots(nid):
         actions["agree"] = True

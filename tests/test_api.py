@@ -47,7 +47,7 @@ def test_node(client):
     assert [p["id"] for p in n["parent_nodes"]] == ["aa-0011", "aa-0012"]
     assert n["actions"] == {"park": True}
     c = client.get("/api/nodes/bb-0014").json()
-    assert c["actions"] == {"park": True, "agree": True} and [r["id"] for r in c["conclusion_roots"]] == ["aa-0002"]
+    assert c["actions"] == {"agree": True} and [r["id"] for r in c["conclusion_roots"]] == ["aa-0002"]
     assert client.get("/api/nodes/aa-0008").json()["actions"] == {"unpark": True}
 
 
