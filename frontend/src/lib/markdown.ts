@@ -119,7 +119,8 @@ md.renderer.rules.wikilink = (tokens, idx, _opts, envAny) => {
   if (/^[a-z]{2}-\d{4,}$/.test(target)) {
     const broken = known && !known.has(target);
     const title = env.titles?.[target];
-    return `<a class="wikilink${broken ? " broken" : ""}" href="#/node/${esc(target)}"${title ? ` title="${esc(target + " · " + title)}"` : ""}>${esc(display)}</a>`;
+    const idOnly = display === target ? " id" : "";
+    return `<a class="wikilink${broken ? " broken" : ""}${idOnly}" href="#/node/${esc(target)}"${title ? ` title="${esc(target + " · " + title)}"` : ""}>${esc(display)}</a>`;
   }
   return `<span class="wikilink other" title="${esc(target)}">${esc(display)}</span>`;
 };

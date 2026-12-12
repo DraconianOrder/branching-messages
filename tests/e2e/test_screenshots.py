@@ -15,6 +15,9 @@ VIEWS = [
     ("node-conclusion", "/#/node/bb-0014"),
     ("node-malformed", "/#/node/bb-0017"),
     ("node-maths", "/#/node/aa-0012"),
+    ("branch-entropy", "/#/branch/aa-0007"),
+    ("graph-all", "/#/graph"),
+    ("graph-branch", "/#/graph/aa-0007"),
 ]
 
 
@@ -24,5 +27,12 @@ def test_screenshots(page, server, shots, scheme):
     for name, path in VIEWS:
         page.goto(server.url + path)
         page.wait_for_load_state("networkidle")
-        page.wait_for_timeout(250)
-        page.screenshot(path=str(shots / f"{name}-{scheme}.png"), full_page=True)
+        page.wait_for_timeout(400)
+        page.screenshot(path=str(shots / f"{name}-{scheme}.png"), full_page=not name.startswith("graph"))
+
+
+def test_branch_transcript_screenshot(page, server, shots):
+    page.goto(server.url + "/#/branch/aa-0002")
+    page.get_by_role("tab", name="Transcript").click()
+    page.wait_for_timeout(300)
+    page.screenshot(path=str(shots / "branch-transcript-light.png"), full_page=True)

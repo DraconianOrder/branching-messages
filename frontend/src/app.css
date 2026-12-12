@@ -18,6 +18,7 @@
   --ink-b-wash: rgba(29, 116, 88, 0.08);
   --hl: #f5dc7a;
   --hl-soft: #faefc4;
+  --hl-solid: #f5dc7a;
   --danger: #a3372b;
   --danger-wash: rgba(163, 55, 43, 0.08);
   --warn: #8c6400;
@@ -52,6 +53,7 @@
     --ink-b-wash: rgba(108, 198, 161, 0.1);
     --hl: rgba(236, 196, 84, 0.34);
     --hl-soft: rgba(236, 196, 84, 0.14);
+    --hl-solid: #8a6d1f;
     --danger: #e98a7d;
     --danger-wash: rgba(233, 138, 125, 0.1);
     --warn: #e2b553;
@@ -77,6 +79,7 @@
   --ink-b-wash: rgba(108, 198, 161, 0.1);
   --hl: rgba(236, 196, 84, 0.34);
   --hl-soft: rgba(236, 196, 84, 0.14);
+  --hl-solid: #8a6d1f;
   --danger: #e98a7d;
   --danger-wash: rgba(233, 138, 125, 0.1);
   --warn: #e2b553;
@@ -451,6 +454,11 @@ h3 {
   text-decoration: underline;
   text-decoration-style: dotted;
   text-decoration-color: var(--muted);
+}
+.prose a.wikilink.id {
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 0.84em;
 }
 .prose a.wikilink:hover {
   text-decoration-style: solid;
