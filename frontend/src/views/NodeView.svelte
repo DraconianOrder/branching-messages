@@ -85,7 +85,7 @@
         <div class="kicker">
           <span class="stamp">{n.author ?? "??"}</span>
           <span class="kind {n.kind ?? 'missing'}">{n.kind ?? "no kind"}</span>
-          {#if n.status}<span class="status {n.status}">{n.status}</span>{:else if n.eff_status !== "open"}<span class="status {n.eff_status}">in {n.eff_status} branch</span>{/if}
+          {#if n.status && n.status !== "open"}<span class="status {n.status}">{n.status}</span>{:else if !n.status && n.eff_status !== "open"}<span class="status {n.eff_status}">in {n.eff_status} branch</span>{/if}
           {#if n.open_leaf}<span class="leaf">loose end</span>{/if}
           {#if n.unread}<span class="new">new</span>{/if}
         </div>

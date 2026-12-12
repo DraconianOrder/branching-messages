@@ -9,6 +9,7 @@
   import Draft from "./views/Draft.svelte";
   import Write from "./views/Write.svelte";
   import Sync from "./views/Sync.svelte";
+  import ConfirmDialog from "./components/ConfirmDialog.svelte";
 
   type Theme = "system" | "light" | "dark";
   let theme = $state<Theme>((localStorage.getItem("theme") as Theme) || "system");
@@ -89,6 +90,8 @@
     <div class="page"><p class="empty">Nothing at <code>#{app.route.path}</code>. <a href="#/">Go home</a>.</p></div>
   {/if}
 </main>
+
+<ConfirmDialog />
 
 <style>
   .bar {
