@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# The fixture repo is compared byte-for-byte in tests: keep LF everywhere.
+tests/fixtures/** text eol=lf
+# Built frontend assets are generated; don't diff them.
+src/convotree/static/** -diff linguist-generated

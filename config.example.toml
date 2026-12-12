@@ -1,0 +1,17 @@
+# Copy this file to config.toml and edit it. config.toml is not committed.
+
+# Path to your local clone of the conversation repo. Forward slashes work on Windows too.
+repo_path = "C:/Users/me/conversation-repo"
+
+# Your initials and your friend's, lowercase, exactly as they appear in node ids.
+me = "aa"
+them = "bb"
+
+# An open branch with no new node for this many weeks is listed as dormant.
+dormant_weeks = 8
+
+# The hand-written node form warns when one round opens more new branches than this.
+fanout_cap = 2
+
+# Optional: the port the app listens on (localhost only).
+# port = 8765
