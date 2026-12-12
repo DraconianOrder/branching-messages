@@ -52,6 +52,7 @@ def _env() -> dict[str, str]:
     env = dict(os.environ)
     env["GIT_TERMINAL_PROMPT"] = "0"  # never hang waiting for a password prompt
     env["GIT_EDITOR"] = "true"
+    env["GIT_LITERAL_PATHSPECS"] = "1"  # paths are file names, never patterns
     env["LC_ALL"] = env.get("LC_ALL", "C.UTF-8") if os.name != "nt" else env.get("LC_ALL", "")
     return env
 

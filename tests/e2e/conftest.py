@@ -5,9 +5,7 @@ Never point these at a real conversation repo.
 """
 
 import datetime as dt
-import shutil
 import socket
-import subprocess
 import threading
 import time
 from pathlib import Path
@@ -18,30 +16,11 @@ import uvicorn
 from convotree.config import Config
 from convotree.server.app import create_app
 
+from gitutil import make_git_repo
+
 FIXTURE = Path(__file__).parents[1] / "fixtures" / "sample-repo"
 TODAY = dt.date(2026, 12, 12)
 SHOTS = Path(__file__).parents[2] / "screenshots"
-
-
-def _git(cwd: Path, *args: str) -> str:
-    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout
-
-
-def make_git_repo(tmp: Path) -> tuple[Path, Path]:
-    """Working copy + bare remote, with the fixture committed and pushed."""
-    remote = tmp / "remote.git"
-    work = tmp / "conversation"
-    shutil.copytree(FIXTURE, work)
-    _git(tmp, "init", "--bare", "-b", "main", str(remote))
-    _git(work, "init", "-b", "main")
-    _git(work, "config", "user.name", "Test User")
-    _git(work, "config", "user.email", "test@example.invalid")
-    _git(work, "config", "core.autocrlf", "false")
-    _git(work, "add", "-A")
-    _git(work, "commit", "-m", "fixture")
-    _git(work, "remote", "add", "origin", str(remote))
-    _git(work, "push", "-u", "origin", "main")
-    return work, remote
 
 
 def _free_port() -> int:

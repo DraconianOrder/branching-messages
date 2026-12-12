@@ -127,9 +127,10 @@ def create_app(config: Config, today: dt.date | None = None, dev: bool = False, 
         return views.branch_payload(c, node_id)
 
     # extra routers (writes, sync) attach here
-    from . import routes_write
+    from . import routes_sync, routes_write
 
     routes_write.register(app, state)
+    routes_sync.register(app, state)
 
     # -------------------------------------------------------------- static
 
