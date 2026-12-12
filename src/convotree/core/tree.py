@@ -93,13 +93,22 @@ class Conversation:
         self.parents: dict[str, list[str]] = {}
         self.children: dict[str, list[str]] = defaultdict(list)
         self.unattached: set[str] = set()
+        by_title: dict[str, str] = {}
+        for n in self.nodes.values():
+            by_title.setdefault(n.title.strip().lower(), n.id)
+        self.parent_suggestions: dict[str, dict[str, str]] = defaultdict(dict)
         for n in self.nodes.values():
             resolved = []
             for p in n.parents:
                 if p.target in self.nodes:
                     resolved.append(p.target)
                 else:
-                    self._problem(n, "error", f"parent [[{p.target}]] doesn't exist")
+                    hint = by_title.get((p.display or "").strip().lower())
+                    if hint and hint != n.id:
+                        self.parent_suggestions[n.id][p.target] = hint
+                        self._problem(n, "error", f"parent [[{p.target}]] doesn't exist (its title matches {hint}; a typo?)")
+                    else:
+                        self._problem(n, "error", f"parent [[{p.target}]] doesn't exist")
             self.parents[n.id] = resolved
             if n.parents and not resolved:
                 self.unattached.add(n.id)

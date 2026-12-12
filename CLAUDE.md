@@ -14,7 +14,10 @@ Claude Desktop (with separate skills) does all language work: splitting drafts, 
 ## Commands
 
 - Install / update Python deps: `uv sync`
-- Unit tests: `uv run pytest`
+- Run against the fixture (copy it first; never a real repo): `uv run convotree --config <tmp>/config.toml --today 2026-12-12`
+- Unit + API tests: `uv run pytest --ignore=tests/e2e`
+- Browser tests and screenshots (needs `uv run playwright install chromium` once): `uv run pytest tests/e2e`; screenshots land in `screenshots/` (gitignored)
+- Frontend: `cd frontend && npm install`, then `npm run dev` (proxies /api to :8765) or `npm run build` (writes `src/convotree/static/`, which is committed so users need no Node); `npm run check` type-checks
 - Core code: `src/convotree/core/` (pure, no web imports). Tests: `tests/`, fixture: `tests/fixtures/sample-repo/` (today is pinned to 2026-12-12 in tests).
 
 ## Hard rules
