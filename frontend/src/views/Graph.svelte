@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import cytoscape from "cytoscape";
   import dagre from "cytoscape-dagre";
   import type { Brief } from "../lib/api";
@@ -17,6 +18,8 @@
   let error = $state<string | null>(null);
   let fontsReady = $state(false);
   let cy: cytoscape.Core | null = null;
+  // zoom and pan to restore when the graph is redrawn for the same scope
+  let kept: { scope: string; zoom: number; pan: cytoscape.Position } | null = null;
 
   // label sizes are measured once, so wait for the web fonts
   document.fonts.ready.then(() => (fontsReady = true));
@@ -43,6 +46,12 @@
 
   const tree = $derived(treeStore.tree);
   const focus = $derived(id && tree?.nodes[id] ? id : undefined);
+
+  // The inks depend only on the two sets of initials. app.meta itself is
+  // replaced by every background check for changes (every 10 s and on
+  // focus), so the drawing effect must not read it, or it redraws the graph
+  // and throws away the zoom.
+  const inkPair = $derived(app.meta ? [app.meta.me, app.meta.them].sort().join(" ") : "");
 
   const scope = $derived.by((): Set<string> | null => {
     const t = tree;
@@ -76,8 +85,13 @@
     const t = tree;
     const ids = scope;
     const el = container;
+    const scopeKey = focus ?? "";
     void themeTick;
+    void inkPair;
     if (!t || !ids || !el || !fontsReady) return;
+    const inkOf = (author: string | null | undefined) => untrack(() => ink(author));
+    // showing or hiding typed links is the effect below, not a redraw
+    const linksOn = untrack(() => showLinks);
 
     const colours = {
       a: cssVar("--ink-a"),
@@ -101,7 +115,7 @@
     const elements: cytoscape.ElementDefinition[] = [];
     for (const nid of ids) {
       const n = t.nodes[nid];
-      const inkName = ink(n.author);
+      const inkName = inkOf(n.author);
       elements.push({
         data: { id: nid, label: shorten(n.title), ink: inkName === "ink-a" ? colours.a : inkName === "ink-b" ? colours.b : colours.none },
         classes: [
@@ -117,12 +131,15 @@
       if (!ids.has(e.source) || !ids.has(e.target)) return;
       if (e.type === "parent") {
         elements.push({ data: { id: `p${i}`, source: e.source, target: e.target }, classes: "parent" });
-      } else if (showLinks) {
-        elements.push({ data: { id: `l${i}`, source: e.source, target: e.target, colour: colours.lt[e.type] ?? colours.muted, type: e.type }, classes: "typed" });
+      } else {
+        elements.push({ data: { id: `l${i}`, source: e.source, target: e.target, colour: colours.lt[e.type] ?? colours.muted, type: e.type }, classes: linksOn ? "typed" : "typed hidden" });
       }
     });
 
-    cy?.destroy();
+    // a redraw for the same scope (files changed on disk, theme switched) keeps the view
+    const restore = kept?.scope === scopeKey ? kept : null;
+    kept = null;
+
     cy = cytoscape({
       container: el,
       elements,
@@ -178,9 +195,10 @@
 
     cy.elements()
       .not(".typed")
-      .layout({ name: "dagre", rankDir: "TB", nodeSep: 18, rankSep: 46, edgeSep: 8, fit: true, padding: 30 } as cytoscape.LayoutOptions)
+      .layout({ name: "dagre", rankDir: "TB", nodeSep: 18, rankSep: 46, edgeSep: 8, fit: !restore, padding: 30 } as cytoscape.LayoutOptions)
       .run();
-    cy.fit(undefined, 30);
+    if (restore) cy.viewport({ zoom: restore.zoom, pan: restore.pan });
+    else cy.fit(undefined, 30);
 
     cy.on("tap", "node", (ev) => go(`/node/${ev.target.id()}`));
     (window as unknown as { __cy?: cytoscape.Core }).__cy = cy; // for the browser tests
@@ -194,9 +212,15 @@
     });
 
     return () => {
+      if (cy) kept = { scope: scopeKey, zoom: cy.zoom(), pan: { ...cy.pan() } };
       cy?.destroy();
       cy = null;
     };
+  });
+
+  $effect(() => {
+    const hide = !showLinks;
+    untrack(() => cy?.edges(".typed").toggleClass("hidden", hide));
   });
 
   function fit() {

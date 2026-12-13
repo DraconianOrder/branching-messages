@@ -97,6 +97,45 @@ def test_graph_click_opens_node(page, server, console_errors):
     assert console_errors == []
 
 
+VIEW = "(() => { const c = window.__cy; return [c.zoom(), c.pan().x, c.pan().y]; })()"
+
+
+def test_graph_keeps_zoom(page, server):
+    page.goto(server.url + "/#/graph")
+    page.wait_for_function("() => window.__cy && window.__cy.nodes().length === 34")
+    # the graph is redrawn once the initials arrive, to colour it by author
+    expect(page.locator(".legend .who")).to_have_count(2)
+    page.evaluate("window.__cy.zoom({ level: 1.7, renderedPosition: { x: 200, y: 150 } }); window.__cyBefore = window.__cy")
+    view = page.evaluate(VIEW)
+    assert view[0] == pytest.approx(1.7)
+
+    # the background check for changes (every 10 s, and on focus) leaves the graph alone
+    with page.expect_response(re.compile(r"/api/meta$")):
+        page.evaluate("window.dispatchEvent(new Event('focus'))")
+    page.wait_for_timeout(300)
+    assert page.evaluate("window.__cy === window.__cyBefore")
+    assert page.evaluate(VIEW) == pytest.approx(view)
+
+    # hiding and showing typed links keeps the view
+    page.get_by_label("Typed links").uncheck()
+    assert page.evaluate("window.__cy.edges('.typed').filter(e => e.style('display') !== 'none').length") == 0
+    page.get_by_label("Typed links").check()
+    assert page.evaluate("window.__cy.edges('.typed').filter(e => e.style('display') !== 'none').length") == 7
+    assert page.evaluate(VIEW) == pytest.approx(view)
+
+    # a real change on disk redraws the graph, still at the same zoom and pan
+    p = server.repo / "nodes" / "bb-0016.md"
+    p.write_text(p.read_text(encoding="utf-8").replace("title: Damping always comes with noise", "title: Damping always comes with jiggle"), encoding="utf-8")
+    page.evaluate("window.dispatchEvent(new Event('focus'))")
+    page.wait_for_function("() => window.__cy !== window.__cyBefore && window.__cy.$id('bb-0016').data('label').includes('jiggle')", timeout=5000)
+    assert page.evaluate(VIEW) == pytest.approx(view)
+
+    # a different scope starts fitted to the screen
+    page.goto(server.url + "/#/graph/aa-0008")
+    page.wait_for_function("() => window.__cy && window.__cy.nodes().length < 34")
+    assert page.evaluate("window.__cy.zoom()") != pytest.approx(1.7)
+
+
 def test_graph_branch_scope(page, server):
     page.goto(server.url + "/#/graph/aa-0008")
     page.wait_for_function("() => window.__cy && window.__cy.nodes().length > 0")
